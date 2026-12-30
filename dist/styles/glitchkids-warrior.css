@@ -1,0 +1,1201 @@
+:root {
+  --bg-black: #050507;
+  --line-white: rgba(255, 255, 255, 0.88);
+  --line-subtle: rgba(255, 255, 255, 0.24);
+  --neon-lime: #d4ff33;
+  --card-grad-start: #9333ea;
+  --card-grad-mid: #a855f7;
+  --card-grad-end: #6d28d9;
+  --flavor-accent: #c084fc;
+}
+
+/* Dynamic Theme Palettes per Warrior Flavor */
+body[data-flavor="grape"] {
+  --card-grad-start: #8b3dff;
+  --card-grad-mid: #a855f7;
+  --card-grad-end: #5b21b6;
+  --flavor-accent: #c084fc;
+}
+body[data-flavor="peach"] {
+  --card-grad-start: #ff3b72;
+  --card-grad-mid: #f43f5e;
+  --card-grad-end: #be123c;
+  --flavor-accent: #ff7aa2;
+}
+body[data-flavor="kiwi"] {
+  --card-grad-start: #72c918;
+  --card-grad-mid: #84cc16;
+  --card-grad-end: #3f7d0c;
+  --flavor-accent: #a3e635;
+}
+body[data-flavor="blueberry"] {
+  --card-grad-start: #1684f7;
+  --card-grad-mid: #0ea5e9;
+  --card-grad-end: #0353a4;
+  --flavor-accent: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-black);
+  color: #ffffff;
+}
+
+body {
+  background: var(--bg-black);
+  color: #ffffff;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.page-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 18px 24px 36px;
+}
+
+/* =========================================================================
+   1. TOP NEO-BRUTALIST NAVIGATION BAR (GLITCHKIDS EXACT HEADER)
+   ========================================================================= */
+.top-nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-top: 1.5px solid var(--line-white);
+  border-bottom: 1.5px solid var(--line-white);
+  min-height: 58px;
+  margin-bottom: 22px;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #ffffff;
+  font-family: 'Archivo Black', 'Chakra Petch', sans-serif;
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 8px 4px;
+}
+
+.asterisk-lime {
+  color: var(--neon-lime);
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  display: inline-block;
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(212, 255, 51, 0.45);
+  animation: spinSlow 11s linear infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.nav-links {
+  display: flex;
+  align-items: stretch;
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border-left: 1.5px solid var(--line-white);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover {
+  background: #ffffff;
+  color: #050507;
+}
+
+.nav-item.sfx-btn.active {
+  color: var(--neon-lime);
+}
+.nav-item.sfx-btn.active:hover {
+  background: var(--neon-lime);
+  color: #050507;
+}
+
+/* =========================================================================
+   2. FRAMED VIBRANT HERO STAGE (GLITCHKIDS CARD + THREEUI 3D HOLO CAN)
+   ========================================================================= */
+.hero-card {
+  position: relative;
+  background: linear-gradient(135deg, var(--card-grad-start) 0%, var(--card-grad-mid) 50%, var(--card-grad-end) 100%);
+  padding: 30px 32px;
+  margin-bottom: 34px;
+  overflow: hidden;
+  transition: background 0.55s ease;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+/* 4 Crisp White Corner Reticle Brackets [ ] */
+.corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(255, 255, 255, 0.86);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 4;
+}
+.corner.tl { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; }
+.corner.tr { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; }
+.corner.bl { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; }
+.corner.br { bottom: 14px; right: 14px; border-width: 0 1.5px 1.5px 0; }
+
+/* Decorative Orbital Ring, Crosshairs & Wireframe Globe SVG */
+.hero-deco-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+
+.hero-top-meta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tag-box {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  padding: 5px 14px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(5, 5, 10, 0.14);
+}
+
+.slashes {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.rings-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.rings-icon span {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  margin-left: -6px;
+}
+.rings-icon span:first-child { margin-left: 0; }
+
+.hero-grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.hero-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-headline {
+  font-family: 'Archivo Black', 'Chakra Petch', sans-serif;
+  font-weight: 900;
+  font-size: clamp(42px, 4.7vw, 66px);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #07070a;
+  margin-bottom: 16px;
+}
+
+.hero-headline .hl-lime {
+  color: var(--neon-lime);
+  text-shadow: 3px 3px 0 #07070a;
+  font-family: 'Chakra Petch', sans-serif;
+  margin-left: 6px;
+}
+
+.hero-subtitle {
+  font-size: 15.5px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 430px;
+  margin-bottom: 20px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* Quick Flavor Selector Pills inside Hero */
+.hero-flavor-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.flavor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  background: rgba(8, 8, 14, 0.36);
+  color: #ffffff;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.2s ease;
+}
+
+.flavor-pill .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+}
+
+.flavor-pill:hover,
+.flavor-pill.active {
+  background: #07070a;
+  border-color: var(--neon-lime);
+  color: var(--neon-lime);
+  transform: translateY(-2px);
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Signature GLITCHKIDS Neon Lime Pill Button with Hard Black Offset Shadow */
+.btn-neon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: var(--neon-lime);
+  color: #060608;
+  border: 2px solid #060608;
+  box-shadow: 0 5px 0 #060608, 4px 5px 0 #060608;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+}
+
+.btn-neon-pill:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 0 7px 0 #060608, 6px 7px 0 #060608;
+  background: #e2ff66;
+}
+
+.btn-neon-pill:active {
+  transform: translate(2px, 3px);
+  box-shadow: 0 2px 0 #060608;
+}
+
+.btn-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border-radius: 999px;
+  background: rgba(7, 7, 10, 0.78);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-ghost-dark:hover {
+  background: #ffffff;
+  color: #050507;
+}
+
+/* Right Column: Hosted 3D Holographic Warrior Can Stage */
+.hero-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.effect-frame {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 8px 8px 0 rgba(6, 6, 10, 0.9);
+  overflow: hidden;
+  background: #06050a;
+}
+
+.effect-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Live Status & Shortcut Strip Underneath 3D Stage */
+.stage-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(6, 6, 10, 0.82);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+}
+
+.energy-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.energy-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+}
+
+body.can-opened .energy-dot {
+  background: var(--neon-lime);
+  box-shadow: 0 0 14px var(--neon-lime);
+}
+body.can-opened .energy-indicator {
+  color: var(--neon-lime);
+}
+
+.stage-kbd-hints {
+  display: flex;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10.5px;
+}
+
+/* =========================================================================
+   3. "MEET THE CREW *" — 4 SLANTED PARALLELOGRAM MASCOT CARDS (GLITCHKIDS)
+   ========================================================================= */
+.crew-section {
+  margin-bottom: 44px;
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1.5px solid var(--line-white);
+  border-bottom: 1.5px solid var(--line-white);
+  padding: 12px 4px;
+  margin-bottom: 24px;
+}
+
+.section-bar-title {
+  font-family: 'Archivo Black', 'Chakra Petch', sans-serif;
+  font-weight: 900;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.bar-line {
+  flex: 1;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.65);
+  min-width: 30px;
+}
+
+.bar-deco-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.three-boxes {
+  display: inline-flex;
+  border: 1.5px solid var(--line-white);
+}
+.three-boxes span {
+  width: 18px;
+  height: 14px;
+  border-left: 1.5px solid var(--line-white);
+}
+.three-boxes span:first-child { border-left: 0; }
+
+/* 4 Slanted Cards Grid */
+.crew-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 4px 12px;
+}
+
+.crew-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #111218;
+  border: 1.5px solid var(--line-white);
+  transform: skewX(-6deg);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.crew-card:hover,
+.crew-card.active {
+  transform: skewX(-6deg) translateY(-7px);
+  border-color: var(--neon-lime);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--neon-lime);
+}
+
+.crew-card-art {
+  position: relative;
+  height: 295px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 10px 0;
+  overflow: hidden;
+}
+
+.crew-card[data-variant="kiwi"] .crew-card-art {
+  background: linear-gradient(180deg, #84cc16 0%, #3f6212 100%);
+}
+.crew-card[data-variant="grape"] .crew-card-art {
+  background: linear-gradient(180deg, #9333ea 0%, #4c1d95 100%);
+}
+.crew-card[data-variant="peach"] .crew-card-art {
+  background: linear-gradient(180deg, #f43f6e 0%, #881337 100%);
+}
+.crew-card[data-variant="blueberry"] .crew-card-art {
+  background: linear-gradient(180deg, #0ea5e9 0%, #1e3a8a 100%);
+}
+
+/* Counter-skew mascot artwork so characters stand crisp and upright! */
+.crew-mascot-img {
+  height: 95%;
+  width: auto;
+  max-width: 106%;
+  object-fit: contain;
+  transform: skewX(6deg);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s ease;
+}
+
+.crew-card:hover .crew-mascot-img {
+  transform: skewX(6deg) scale(1.06);
+}
+
+/* Kiwi Crew Card: Default Drink Can -> Silky Right-to-Left Parallelogram Poster Glide */
+.crew-card--kiwi-special .crew-card-art {
+  align-items: center;
+  padding: 14px 10px;
+}
+
+.crew-card--kiwi-special .crew-kiwi-can-default {
+  height: 88%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: skewX(6deg) translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Sliding mask inherits .crew-card's -6deg parallelogram slant so its leading edge matches the rhombus frame! */
+.crew-hover-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(103%, 0, 0);
+  border-left: 2px solid rgba(212, 255, 51, 0.85);
+  box-shadow: -16px 0 30px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease 0.15s,
+    box-shadow 0.45s ease 0.15s;
+}
+
+/* Counter-skewed +6deg with 124% width bleed so all 4 slanted parallelogram corners are 100% filled edge-to-edge! */
+.crew-hover-poster-img {
+  position: absolute;
+  top: -4%;
+  left: -12%;
+  width: 124%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 48%;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: skewX(6deg) translate3d(-9%, 0, 0) scale(1.04);
+  transition: transform 0.64s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crew-card--kiwi-special .crew-role-tag {
+  z-index: 4;
+  transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crew-card--kiwi-special:hover .crew-hover-poster,
+.crew-card--kiwi-special:focus-visible .crew-hover-poster {
+  transform: translate3d(0%, 0, 0);
+  border-left-color: rgba(212, 255, 51, 0);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.crew-card--kiwi-special:hover .crew-hover-poster-img,
+.crew-card--kiwi-special:focus-visible .crew-hover-poster-img {
+  transform: skewX(6deg) translate3d(0%, 0, 0) scale(1);
+}
+
+.crew-card--kiwi-special:hover .crew-kiwi-can-default,
+.crew-card--kiwi-special:focus-visible .crew-kiwi-can-default {
+  opacity: 0;
+  transform: skewX(6deg) translate3d(-46%, 0, 0) scale(0.9);
+}
+
+.crew-card--kiwi-special:hover .crew-role-tag,
+.crew-card--kiwi-special:focus-visible .crew-role-tag {
+  opacity: 0;
+  transform: skewX(6deg) translate3d(-16px, 0, 0);
+}
+
+/* Full-Screen Carbonated Soda Spray & Foam Overlay */
+.soda-spray-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.soda-spray-canvas.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.crew-role-tag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  transform: skewX(6deg);
+  background: rgba(5, 5, 8, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 3px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.crew-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #050507;
+  border-top: 1.5px solid var(--line-white);
+}
+
+.crew-name {
+  transform: skewX(6deg);
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.crew-card.active .crew-name {
+  color: var(--neon-lime);
+}
+
+.crew-arrow {
+  transform: skewX(6deg);
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.crew-card:hover .crew-arrow,
+.crew-card.active .crew-arrow {
+  transform: skewX(6deg) translateX(4px);
+  color: var(--neon-lime);
+}
+
+/* =========================================================================
+   4. "Made to energize / MAKE IT YOURS" — 360° INSPECTOR & 01/02/03 MATRIX
+   ========================================================================= */
+.customize-section {
+  margin-bottom: 46px;
+  padding: 6px 0;
+}
+
+.script-header-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 2px;
+}
+
+.neon-script-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.neon-script {
+  font-family: 'Caveat', cursive;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--neon-lime);
+  transform: rotate(-3deg);
+  display: inline-block;
+  line-height: 1;
+}
+
+.script-swoosh {
+  display: block;
+  width: 190px;
+  height: 12px;
+  margin-top: -4px;
+}
+
+.make-title {
+  font-family: 'Archivo Black', 'Chakra Petch', sans-serif;
+  font-weight: 900;
+  font-size: clamp(30px, 4vw, 50px);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.customize-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 32px;
+  align-items: center;
+}
+
+/* Left Side: 3-Can Turnaround Trio with Top & Bottom Curved 360° Orbit Arrows */
+.turnaround-showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
+}
+
+.orbit-arrow-svg {
+  width: 280px;
+  height: 36px;
+  overflow: visible;
+}
+
+.trio-cans {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 6px 0;
+}
+
+.trio-angle-btn {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  transition: all 0.22s ease;
+}
+
+.trio-angle-btn:hover,
+.trio-angle-btn.active {
+  border-color: var(--neon-lime);
+  background: rgba(212, 255, 51, 0.08);
+  transform: translateY(-4px);
+}
+
+.trio-can-img {
+  height: 126px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+  transition: transform 0.25s ease;
+}
+
+.trio-angle-btn.center .trio-can-img {
+  height: 156px;
+}
+.trio-angle-btn.left .trio-can-img {
+  transform: perspective(400px) rotateY(28deg) rotateZ(-5deg);
+}
+.trio-angle-btn.right .trio-can-img {
+  transform: perspective(400px) rotateY(-28deg) rotateZ(5deg);
+}
+
+.trio-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.82);
+}
+.trio-angle-btn.active .trio-label {
+  color: var(--neon-lime);
+}
+
+/* Right Side: 01 / 02 / 03 Matrix Rows with Outlined Numbers */
+.matrix-table {
+  border-left: 1.5px solid var(--line-white);
+  padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.matrix-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+.matrix-row:last-child {
+  border-bottom: 0;
+}
+
+.matrix-label-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.outline-num {
+  font-family: 'Syne', 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.matrix-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.matrix-sub {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.swatch-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.45);
+}
+
+.swatch-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  color: #ffffff;
+  background: #14151f;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.swatch-btn:hover,
+.swatch-btn.active {
+  transform: scale(1.08);
+  border-color: var(--neon-lime);
+  box-shadow: 0 0 0 2px var(--neon-lime), 0 0 14px rgba(212, 255, 51, 0.4);
+}
+
+.swatch-color.grape { background: #9333ea; }
+.swatch-color.peach { background: #f43f6e; }
+.swatch-color.kiwi  { background: #84cc16; }
+.swatch-color.blueberry { background: #1684f7; }
+
+.swatch-finish.holo {
+  background: linear-gradient(135deg, #ff6bd6 0%, #7c3aed 45%, #38bdf8 75%, #d4ff33 100%);
+  color: #050507;
+}
+.swatch-finish.frost {
+  background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 60%, #0f172a 100%);
+  color: #050507;
+}
+.swatch-finish.chrome {
+  background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 48%, #e2e8f0 70%, #334155 100%);
+  color: #050507;
+}
+
+/* =========================================================================
+   5. VITAMIN B3 · B6 · B12 FORMULA STRIP (AUTHENTIC TCP WARRIOR SPECS)
+   ========================================================================= */
+.formula-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1.5px solid var(--line-white);
+  margin-bottom: 42px;
+  background: #0a0a10;
+}
+
+.formula-cell {
+  padding: 18px 20px;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+.formula-cell:last-child { border-right: 0; }
+
+.formula-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--neon-lime);
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.formula-val {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.formula-desc {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.45;
+}
+
+/* =========================================================================
+   6. "READY TO UNLEASH?" CENTRIFUGAL CAN-FOCUS BANNER & FOOTER (GLITCHKIDS)
+   ========================================================================= */
+.bottom-banner {
+  position: relative;
+  background: #001613;
+  border: 1.5px solid var(--line-white);
+  min-height: 468px;
+  padding: 46px 44px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+}
+
+.bottom-banner-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 84%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bottom-banner-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  transform-origin: 60% 50%;
+  will-change: transform;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bottom-banner:hover .bottom-banner-bg-img {
+  transform: scale(1.045);
+}
+
+.bottom-banner-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #001613 0%,
+    rgba(0, 22, 19, 0.82) 16%,
+    rgba(0, 22, 19, 0.25) 36%,
+    rgba(0, 22, 19, 0) 52%
+  );
+  pointer-events: none;
+}
+
+.bottom-banner-content {
+  position: relative;
+  z-index: 3;
+  max-width: 465px;
+}
+
+.banner-headline {
+  font-family: 'Archivo Black', 'Chakra Petch', sans-serif;
+  font-weight: 900;
+  font-size: clamp(36px, 4.5vw, 58px);
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.78);
+  margin-bottom: 14px;
+}
+
+.banner-sub {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(241, 245, 249, 0.94);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  margin-bottom: 24px;
+  max-width: 440px;
+}
+
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1.5px solid var(--line-white);
+  border-bottom: 1.5px solid var(--line-white);
+  padding: 14px 4px;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.footer-links a {
+  color: #ffffff;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer-links a:hover { color: var(--neon-lime); }
+
+.footer-disclaimer {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* =========================================================================
+   7. INTERACTIVE COMBO PACK MODAL
+   ========================================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 4, 8, 0.84);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+.modal-box {
+  background: #0d0e14;
+  border: 2px solid #ffffff;
+  box-shadow: 10px 10px 0 var(--neon-lime);
+  max-width: 560px;
+  width: 100%;
+  padding: 28px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: transparent;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.modal-close:hover { background: var(--neon-lime); color: #050507; border-color: var(--neon-lime); }
+.modal-cans-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+  text-align: center;
+}
+.modal-cans-row img {
+  height: 110px;
+  width: auto;
+  margin: 0 auto 6px;
+  display: block;
+}
+.modal-cans-row span {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================= */
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .effect-frame { height: 470px; }
+  .crew-grid { grid-template-columns: repeat(2, 1fr); }
+  .customize-grid { grid-template-columns: 1fr; }
+  .matrix-table { border-left: 0; padding-left: 0; border-top: 1.5px solid var(--line-white); padding-top: 18px; }
+  .formula-strip { grid-template-columns: repeat(2, 1fr); }
+  .formula-cell:nth-child(2) { border-right: 0; }
+  .formula-cell:nth-child(1), .formula-cell:nth-child(2) { border-bottom: 1.5px solid rgba(255,255,255,0.35); }
+  .bottom-banner { min-height: 400px; padding: 32px 26px; }
+  .bottom-banner-art { width: 100%; opacity: 0.88; }
+  .bottom-banner-vignette {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 22, 19, 0.92) 0%,
+      rgba(0, 22, 19, 0.72) 48%,
+      rgba(0, 22, 19, 0.18) 100%
+    );
+  }
+}
+
+@media (max-width: 600px) {
+  .page-shell { padding: 12px 14px 28px; }
+  .nav-item { padding: 0 11px; font-size: 11.5px; }
+  .hero-card { padding: 22px 18px; }
+  .crew-grid { grid-template-columns: 1fr; }
+  .crew-card { transform: none; }
+  .crew-card:hover, .crew-card.active { transform: translateY(-4px); }
+  .crew-mascot-img, .crew-role-tag, .crew-name, .crew-arrow { transform: none; }
+  .crew-hover-poster-img { top: 0; left: 0; width: 100%; height: 100%; transform: translate3d(-8%, 0, 0) scale(1.03); }
+  .crew-card--kiwi-special:hover .crew-hover-poster-img,
+  .crew-card--kiwi-special:focus-visible .crew-hover-poster-img { transform: translate3d(0, 0, 0) scale(1); }
+  .crew-card--kiwi-special:hover .crew-kiwi-can-default,
+  .crew-card--kiwi-special:focus-visible .crew-kiwi-can-default { transform: translate3d(-40%, 0, 0) scale(0.9); }
+  .stage-kbd-hints { display: none; }
+}

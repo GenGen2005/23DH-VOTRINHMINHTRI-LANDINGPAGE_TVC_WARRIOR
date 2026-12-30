@@ -1,0 +1,11 @@
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Node / Environment (if added later)
+node_modules/
+.env
+.env.*

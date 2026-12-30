@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warrior 3D Holographic Energy Can — Three.js r180</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #a855f7;
+      --accent-neon: #d4ff33;
+      --bg-deep: #050408;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Chakra Petch', sans-serif;
+      color: #f8fafc;
+    }
+    #scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: pan-y;
+      outline: none;
+    }
+    body.dragging #scene { cursor: grabbing; }
+    body.tab-hover #scene { cursor: pointer; }
+
+    /* Authored ThreeUI-style Top-Left Archive Mark */
+    .mark {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 1.1s ease 0.4s, transform 1.1s ease 0.4s;
+    }
+    body.ready .mark { opacity: 1; transform: translateY(0); }
+    .mark-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(255,255,255,0.35);
+    }
+    .mark-sub {
+      margin-top: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: rgba(226, 232, 240, 0.72);
+    }
+
+    /* Authored ThreeUI-style Bottom Hint */
+    .hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(241, 245, 249, 0.76);
+      background: rgba(8, 8, 14, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    body.ready .hint { opacity: 1; transition-delay: 0.9s; }
+    body.ready .hint.gone { opacity: 0; transition-delay: 0s; }
+
+    /* Pull-Tab Floating Callout Tooltip */
+    #tab-callout {
+      position: fixed;
+      z-index: 11;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #d4ff33;
+      color: #050508;
+      border: 1.5px solid #050508;
+      box-shadow: 3px 3px 0 #050508;
+      transform: translate(-50%, -130%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    #tab-callout.visible { opacity: 1; }
+
+    /* Authored Loading Screen (Matching ThreeUI Holo Card ceremony) */
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #050408;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    #loading.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-spark {
+      width: 14px;
+      height: 14px;
+      background: #d4ff33;
+      transform: rotate(45deg);
+      box-shadow: 0 0 24px #d4ff33, 0 0 48px var(--accent);
+      animation: pulseSpark 1.2s ease-in-out infinite;
+    }
+    @keyframes pulseSpark {
+      0%, 100% { transform: rotate(45deg) scale(0.85); opacity: 0.7; }
+      50% { transform: rotate(45deg) scale(1.25); opacity: 1; }
+    }
+    .loader-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+    .loader-bar-wrap {
+      width: 210px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, var(--accent), #d4ff33, #ffffff);
+      transition: width 0.25s ease;
+    }
+    .loader-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(226, 232, 240, 0.65);
+    }
+
+    @media (max-width: 640px) {
+      .hint { font-size: 8.5px; padding: 5px 10px; letter-spacing: 0.08em; }
+      .mark { top: 12px; left: 14px; }
+    }
+  </style>
+
+  <!-- Pinned Three.js r180 Import Map (Mandatory Contract) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="loader-spark"></div>
+    <div class="loader-title">WARRIOR HOLO 3D</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-status" id="loader-status">FORGING ALUMINUM CAN · 0%</div>
+  </div>
+
+  <div class="mark">
+    <div class="mark-title" id="mark-title">WARRIOR · VỊ NHO</div>
+    <div class="mark-sub" id="mark-sub">HOLOGRAPHIC 360° · 325ML · B3·B6·B12</div>
+  </div>
+
+  <div id="tab-callout">⚡ KÉO HOẶC CLICK ĐỂ BẬT NẮP!</div>
+
+  <div class="hint" id="hint">HOVER TO TILT · DRAG 360° · CLICK PULL-TAB TO OPEN · DOUBLE-CLICK TO FLIP</div>
+
+  <canvas
+    id="scene"
+    tabindex="0"
+    aria-label="Mô hình 3D lon nước tăng lực Warrior Holographic. Di chuyển chuột để nghiêng ánh kim, kéo để xoay 360 độ, click vào khoen nắp để bật nắp lon phóng sấm sét năng lượng, double-click để xem mặt sau."
+  ></canvas>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    // ============================================================================
+    // 1. FLAVOR & VARIANT REGISTRY (Solo 3D Can + Flavor-Specific Lightning Colors)
+    // ============================================================================
+    const VARIANTS = {
+      grape: {
+        id: "grape",
+        nameVi: "WARRIOR · VỊ NHO",
+        archiveCode: "VOLT GRAPE · 002 / 004",
+        textureUrl: "../assets/textures/can_wrap_grape.png",
+        primary: new THREE.Color("#7c2ae8"),
+        neon: new THREE.Color("#c084fc"),
+        lightningColor: new THREE.Color("#df6bff"),
+        bgDeep: new THREE.Color("#100622"),
+        emberColor: new THREE.Color("#d946ef"),
+      },
+      peach: {
+        id: "peach",
+        nameVi: "WARRIOR · VỊ ĐÀO",
+        archiveCode: "PEACH RUSH · 001 / 004",
+        textureUrl: "../assets/textures/can_wrap_peach.png",
+        primary: new THREE.Color("#e93568"),
+        neon: new THREE.Color("#ff7aa2"),
+        lightningColor: new THREE.Color("#ff3879"),
+        bgDeep: new THREE.Color("#220612"),
+        emberColor: new THREE.Color("#ff4d7d"),
+      },
+      kiwi: {
+        id: "kiwi",
+        nameVi: "WARRIOR · VỊ KIWI",
+        archiveCode: "VENOM KIWI · 003 / 004",
+        textureUrl: "../assets/textures/can_wrap_kiwi.png",
+        primary: new THREE.Color("#68b31b"),
+        neon: new THREE.Color("#b6ff2e"),
+        lightningColor: new THREE.Color("#9eff1a"),
+        bgDeep: new THREE.Color("#0b1b05"),
+        emberColor: new THREE.Color("#a3e635"),
+      },
+      blueberry: {
+        id: "blueberry",
+        nameVi: "WARRIOR · VỊ VIỆT QUẤT",
+        archiveCode: "FROST BERRY · 004 / 004",
+        textureUrl: "../assets/textures/can_wrap_blueberry.png",
+        primary: new THREE.Color("#0a75c9"),
+        neon: new THREE.Color("#38bdf8"),
+        lightningColor: new THREE.Color("#14e4ff"),
+        bgDeep: new THREE.Color("#041428"),
+        emberColor: new THREE.Color("#22d3ee"),
+      },
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialVariantKey = VARIANTS[params.get("variant")] ? params.get("variant") : "grape";
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = reducedMotionQuery.matches;
+
+    // UI DOM Refs
+    const canvas = document.getElementById("scene");
+    const loadingEl = document.getElementById("loading");
+    const loaderBarEl = document.getElementById("loader-bar");
+    const loaderStatusEl = document.getElementById("loader-status");
+    const markTitleEl = document.getElementById("mark-title");
+    const markSubEl = document.getElementById("mark-sub");
+    const hintEl = document.getElementById("hint");
+    const tabCalloutEl = document.getElementById("tab-callout");
+
+    function setLoaderProgress(pct, text) {
+      loaderBarEl.style.width = `${pct}%`;
+      loaderStatusEl.textContent = `${text} · ${Math.round(pct)}%`;
+    }
+
+    // ============================================================================
+    // 2. PROCEDURAL WEB AUDIO ENGINE (Can Pop + CO2 Fizz + Electric Thunder Zap!)
+    // ============================================================================
+    let audioCtx = null;
+    let fizzLoopGain = null;
+    let fizzNoiseNode = null;
+    let audioMuted = false;
+
+    function ensureAudio() {
+      if (audioMuted) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playMetallicStrainSFX() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1450, now);
+      osc.frequency.exponentialRampToValueAtTime(2400, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    function playElectricArcCrackleSFX(intensity = 1.0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // High-voltage plasma arc snap + low thunder punch
+      const zapOsc = ctx.createOscillator();
+      const zapGain = ctx.createGain();
+      zapOsc.type = "sawtooth";
+      zapOsc.frequency.setValueAtTime(340 + Math.random() * 220, now);
+      zapOsc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+      zapGain.gain.setValueAtTime(0.16 * intensity, now);
+      zapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      zapOsc.connect(zapGain).connect(ctx.destination);
+      zapOsc.start(now);
+      zapOsc.stop(now + 0.18);
+
+      // Sharp electric crackle burst
+      const len = Math.floor(ctx.sampleRate * 0.18);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() > 0.86 ? (Math.random() * 2 - 1) * 1.4 : (Math.random() * 2 - 1) * 0.15;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 1800;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.22 * intensity, now);
+      g.gain.exponentialRampToValueAtTime(0.002, now + 0.17);
+      src.connect(hp).connect(g).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.18);
+    }
+
+    function playCanPopAndFizzSFX() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 1. Crisp Aluminum Snap Transient
+      const snapOsc = ctx.createOscillator();
+      const snapGain = ctx.createGain();
+      snapOsc.type = "square";
+      snapOsc.frequency.setValueAtTime(920, now);
+      snapOsc.frequency.exponentialRampToValueAtTime(190, now + 0.065);
+      snapGain.gain.setValueAtTime(0.26, now);
+      snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      snapOsc.connect(snapGain).connect(ctx.destination);
+      snapOsc.start(now);
+      snapOsc.stop(now + 0.075);
+
+      // 2. Electric Thunder Zap Layer
+      playElectricArcCrackleSFX(1.0);
+
+      // 3. Pressurized CO2 Burst ("TSSSHHH!")
+      const bufferSize = Math.floor(ctx.sampleRate * 2.8);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const crackle = Math.random() > 0.985 ? (Math.random() * 2 - 1) * 2.2 : 0;
+        output[i] = (Math.random() * 2 - 1) * 0.55 + crackle;
+      }
+
+      const hissSource = ctx.createBufferSource();
+      hissSource.buffer = noiseBuffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(4200, now + 0.03);
+      bandpass.frequency.exponentialRampToValueAtTime(6800, now + 0.4);
+      bandpass.Q.value = 0.85;
+
+      const hissGain = ctx.createGain();
+      hissGain.gain.setValueAtTime(0.001, now);
+      hissGain.gain.linearRampToValueAtTime(0.36, now + 0.035);
+      hissGain.gain.exponentialRampToValueAtTime(0.09, now + 0.38);
+      hissGain.gain.exponentialRampToValueAtTime(0.002, now + 2.65);
+
+      hissSource.connect(bandpass).connect(hissGain).connect(ctx.destination);
+      hissSource.start(now + 0.02);
+      hissSource.stop(now + 2.75);
+      fizzNoiseNode = hissSource;
+      fizzLoopGain = hissGain;
+    }
+
+    // ============================================================================
+    // 3. RENDERER, SCENE, CAMERA & 3-PASS EFFECT COMPOSER (Render + Bloom + Finish)
+    // ============================================================================
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance",
+      alpha: false,
+    });
+    const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(getDpr());
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = VARIANTS[initialVariantKey].bgDeep.clone();
+
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 60);
+    let targetZoomZ = 4.85;
+    let currentZoomZ = 4.85;
+    camera.position.set(0, 0.14, currentZoomZ);
+
+    // Procedural Studio PMREM Environment
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.035);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+
+    // Post-Processing 3-Pass Pipeline: RenderPass -> UnrealBloomPass -> FinishPass -> OutputPass
+    const rtWidth = Math.max(1, Math.floor(window.innerWidth * getDpr()));
+    const rtHeight = Math.max(1, Math.floor(window.innerHeight * getDpr()));
+    const composerTarget = new THREE.WebGLRenderTarget(rtWidth, rtHeight, {
+      type: THREE.HalfFloatType,
+      samples: 4,
+    });
+    const composer = new EffectComposer(renderer, composerTarget);
+
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.36, // strength
+      0.62, // radius
+      0.88  // threshold (ignites HDR lightning plasma core & neon fizz while keeping aluminum lid crisp!)
+    );
+    composer.addPass(bloomPass);
+
+    const FinishShader = {
+      uniforms: {
+        tDiffuse: { value: null },
+        uTime: { value: 0 },
+        uTint: { value: VARIANTS[initialVariantKey].primary.clone() },
+        uFlash: { value: 0 },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tDiffuse;
+        uniform float uTime;
+        uniform vec3 uTint;
+        uniform float uFlash;
+        varying vec2 vUv;
+
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        void main() {
+          vec4 texel = texture2D(tDiffuse, vUv);
+          vec3 col = texel.rgb;
+
+          vec2 centered = vUv - 0.5;
+          float dist2 = dot(centered, centered);
+          float vignette = smoothstep(0.70, 0.14, dist2);
+          col *= mix(0.64, 1.04, vignette);
+
+          col += uTint * (0.035 * (1.0 - dist2 * 1.4));
+          col += uTint * uFlash * 0.22;
+
+          float grain = (hash12(vUv * 1280.0 + fract(uTime * 7.13)) - 0.5) * 0.016;
+          col = max(vec3(0.0), col + grain);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    };
+    const finishPass = new ShaderPass(FinishShader);
+    composer.addPass(finishPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // ============================================================================
+    // 4. STUDIO LIGHTING + DYNAMIC LIGHTNING FLASH LIGHT + CENTERED AURA STAGE
+    // ============================================================================
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(2.8, 3.4, 4.2);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(VARIANTS[initialVariantKey].neon.getHex(), 7.5, 11, 1.6);
+    rimLight.position.set(-2.2, 1.1, -1.5);
+    scene.add(rimLight);
+
+    const topLidSpot = new THREE.DirectionalLight(0xf8fafc, 1.55);
+    topLidSpot.position.set(-0.6, 4.5, 2.4);
+    scene.add(topLidSpot);
+
+    // Dynamic High-Voltage Lightning Flash PointLight (Illuminates Aluminum Can & Lid during strikes!)
+    const lightningFlashLight = new THREE.PointLight(
+      VARIANTS[initialVariantKey].lightningColor.getHex(),
+      0.0,
+      9.0,
+      1.4
+    );
+    lightningFlashLight.position.set(0.2, 1.65, 0.9);
+    scene.add(lightningFlashLight);
+
+    const stageGroup = new THREE.Group();
+    scene.add(stageGroup);
+
+    // Centered Radial Energy Aura Disc directly behind the solo 3D Warrior Can
+    const auraGeo = new THREE.PlaneGeometry(10, 8);
+    const auraMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uColorA: { value: VARIANTS[initialVariantKey].primary.clone() },
+        uColorB: { value: VARIANTS[initialVariantKey].lightningColor.clone() },
+        uTime: { value: 0 },
+        uEnergy: { value: 0.0 },
+        uStrikePulse: { value: 0.0 },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        uniform float uTime;
+        uniform float uEnergy;
+        uniform float uStrikePulse;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = vUv - vec2(0.5, 0.5);
+          float r = length(p * vec2(1.12, 0.96));
+          float glow = exp(-r * 3.2) * (0.44 + uEnergy * 0.28 + uStrikePulse * 0.36);
+          float ringRadius = 0.29 + sin(uTime * 1.6) * 0.008 + uEnergy * 0.025;
+          float ring = smoothstep(0.015, 0.0, abs(r - ringRadius)) * (0.22 + uEnergy * 0.42 + uStrikePulse * 0.5);
+          vec3 col = uColorA * glow + uColorB * (ring + glow * (0.35 + uStrikePulse * 0.6));
+          gl_FragColor = vec4(col, clamp(glow + ring, 0.0, 0.95));
+        }
+      `,
+    });
+    const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+    auraMesh.position.set(0, 0.06, -2.0);
+    stageGroup.add(auraMesh);
+
+    // ============================================================================
+    // 5. CUSTOM GLSL LAYERED HOLOGRAPHIC FOIL & CONDENSATION CAN BODY SHADER
+    // ============================================================================
+    const canHoloUniforms = {
+      uMapCurrent: { value: null },
+      uMapNext: { value: null },
+      uHoloMask: { value: null },
+      uMixTex: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uPointerLight: { value: new THREE.Vector3(0.45, 0.55, 1.0) },
+      uFlavorNeon: { value: VARIANTS[initialVariantKey].neon.clone() },
+      uHoloStrength: { value: 1.0 },
+      uFrostAmount: { value: 0.42 },
+      uChromeMode: { value: 0.0 },
+      uElectricSurge: { value: 0.0 },
+    };
+
+    const canBodyShaderMat = new THREE.ShaderMaterial({
+      uniforms: canHoloUniforms,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vViewDir;
+
+        void main() {
+          vUv = uv;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - worldPos.xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uMapCurrent;
+        uniform sampler2D uMapNext;
+        uniform sampler2D uHoloMask;
+        uniform float uMixTex;
+        uniform float uTime;
+        uniform vec3 uPointerLight;
+        uniform vec3 uFlavorNeon;
+        uniform float uHoloStrength;
+        uniform float uFrostAmount;
+        uniform float uChromeMode;
+        uniform float uElectricSurge;
+
+        varying vec2 vUv;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vViewDir;
+
+        vec3 holoSpectrum(float t) {
+          return 0.52 + 0.48 * cos(6.2831853 * (t + vec3(0.00, 0.33, 0.67)));
+        }
+
+        vec2 hash22(vec2 p) {
+          p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+          return fract(sin(p) * 43758.5453);
+        }
+
+        vec3 dropletNormalAndMask(vec2 uv, float scale) {
+          vec2 st = uv * vec2(scale * 2.0, scale);
+          vec2 i_st = floor(st);
+          vec2 f_st = fract(st);
+          vec2 rnd = hash22(i_st);
+          float activeBead = step(0.56, rnd.x);
+          vec2 center = 0.25 + 0.5 * rnd;
+          vec2 diff = (f_st - center) * activeBead;
+          float r = length(diff);
+          float radius = 0.14 + 0.14 * rnd.y;
+          float mask = activeBead * smoothstep(radius, radius * 0.25, r);
+          vec2 nXY = (diff / max(radius, 0.001)) * mask;
+          return vec3(nXY, mask);
+        }
+
+        void main() {
+          vec4 texA = texture2D(uMapCurrent, vUv);
+          vec4 texB = texture2D(uMapNext, vUv);
+          vec3 baseAlbedo = mix(texA.rgb, texB.rgb, uMixTex);
+
+          vec3 maskSample = texture2D(uHoloMask, vUv).rgb;
+          float holoMask = maskSample.r;
+          float silverMask = maskSample.g;
+
+          // 1. Anisotropic Brushed Aluminum Micro-Grain + Droplet Normal Perturbation
+          float brushGrain = sin(vUv.y * 1350.0) * 0.035;
+          vec3 beadBig = dropletNormalAndMask(vUv, 34.0);
+          vec3 beadSmall = dropletNormalAndMask(vUv + vec2(0.17, 0.43), 78.0);
+          float dropletMask = clamp(beadBig.z + beadSmall.z * 0.7, 0.0, 1.0) * uFrostAmount;
+
+          vec3 N = normalize(
+            vWorldNormal +
+            vec3(beadBig.x + beadSmall.x * 0.5, beadBig.y + beadSmall.y * 0.5 + brushGrain * silverMask, 0.0) *
+            (0.45 * uFrostAmount + 0.12)
+          );
+          vec3 V = normalize(vViewDir);
+          vec3 L1 = normalize(uPointerLight);
+          vec3 L2 = normalize(vec3(-0.75, 0.45, 0.55));
+
+          // 2. Cylindrical Studio Softbox Reflections
+          float NdotL1 = max(dot(N, L1), 0.0);
+          float NdotL2 = max(dot(N, L2), 0.0);
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+
+          float metalness = clamp(0.48 + silverMask * 0.42 + uChromeMode * 0.45, 0.0, 0.96);
+          float shininess = mix(42.0, 128.0, silverMask * 0.6 + uChromeMode * 0.4);
+          float spec1 = pow(max(dot(N, H1), 0.0), shininess);
+          float spec2 = pow(max(dot(N, H2), 0.0), 32.0);
+
+          vec3 R = reflect(-V, N);
+          float softboxBar = smoothstep(0.55, 0.96, R.x * 0.55 + R.z * 0.78) * (0.28 + 0.36 * metalness);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+          // 3. Layered Holographic Iridescent Foil
+          float foilAngle = dot(N, L1) * 2.4 + dot(N, V) * 1.9 + (vUv.x * 5.0 - vUv.y * 4.0) + uTime * 0.22;
+          vec3 rainbowFoil = holoSpectrum(foilAngle);
+          float foilGlint = pow(max(dot(N, H1), 0.0), 14.0) * 0.85 + fresnel * 0.45;
+          float effectiveHolo = (holoMask * 0.82 + 0.18) * uHoloStrength;
+
+          vec3 chromeBase = mix(baseAlbedo, vec3(dot(baseAlbedo, vec3(0.3, 0.59, 0.11))) * 0.55 + vec3(0.58, 0.61, 0.66), uChromeMode * 0.78);
+          vec3 frostTint = mix(chromeBase, chromeBase * 0.88 + vec3(0.14, 0.18, 0.24), max(0.0, uFrostAmount - 0.5) * 0.65);
+
+          float diffuseShade = 0.42 + 0.58 * NdotL1 + 0.22 * NdotL2;
+          vec3 color = frostTint * diffuseShade;
+          color += (chromeBase * 0.45 + vec3(0.65)) * softboxBar;
+          color += rainbowFoil * foilGlint * effectiveHolo * 0.58;
+          color += uFlavorNeon * fresnel * (0.34 + 0.25 * effectiveHolo + uElectricSurge * 0.95);
+          color += vec3(1.0) * spec1 * (0.55 + dropletMask * 1.35);
+          color += uFlavorNeon * spec2 * 0.22;
+
+          // High-voltage electric pulse coursing along diagonal Warrior stripes during lightning strikes!
+          float stripeWave = pow(max(0.0, sin((vUv.y * 14.0 - vUv.x * 18.0) + uTime * 24.0)), 10.0);
+          color += (uFlavorNeon * 1.4 + vec3(0.55)) * holoMask * stripeWave * uElectricSurge * 0.9;
+
+          color += vec3(0.85, 0.94, 1.0) * dropletMask * pow(max(dot(N, H1), 0.0), 85.0) * 1.8;
+
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+    });
+
+    // ============================================================================
+    // 6. CENTERED SOLO 325ML SLEEK ALUMINUM CAN HIERARCHY (Body + Lid + PullTab)
+    // ============================================================================
+    const canRootGroup = new THREE.Group();
+    canRootGroup.position.set(0.0, -0.04, 0.18);
+    scene.add(canRootGroup);
+
+    const canTiltGroup = new THREE.Group();
+    canRootGroup.add(canTiltGroup);
+
+    const canSpinGroup = new THREE.Group();
+    canTiltGroup.add(canSpinGroup);
+
+    const aluminumRimMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dee8,
+      metalness: 0.92,
+      roughness: 0.20,
+      envMapIntensity: 1.25,
+    });
+
+    const aluminumDeckMat = new THREE.MeshStandardMaterial({
+      color: 0xb6bfcc,
+      metalness: 0.90,
+      roughness: 0.30,
+      envMapIntensity: 1.1,
+    });
+
+    const pullTabMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.94,
+      roughness: 0.18,
+      envMapIntensity: 1.35,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.0,
+    });
+
+    // 6A. Printed Holographic Can Body (Linear Y UV mapped)
+    const bodyProfile = [
+      new THREE.Vector2(0.495, -1.16),
+      new THREE.Vector2(0.535, -1.07),
+      new THREE.Vector2(0.542, -0.95),
+      new THREE.Vector2(0.542,  0.88),
+      new THREE.Vector2(0.536,  0.98),
+      new THREE.Vector2(0.502,  1.09),
+      new THREE.Vector2(0.486,  1.15),
+    ];
+    const canBodyGeo = new THREE.LatheGeometry(bodyProfile, 96);
+    {
+      const posAttr = canBodyGeo.attributes.position;
+      const uvAttr = canBodyGeo.attributes.uv;
+      const yMin = -1.16;
+      const ySpan = 1.15 - yMin;
+      for (let i = 0; i < posAttr.count; i++) {
+        const y = posAttr.getY(i);
+        uvAttr.setY(i, THREE.MathUtils.clamp((y - yMin) / ySpan, 0, 1));
+      }
+      uvAttr.needsUpdate = true;
+    }
+    const canBodyMesh = new THREE.Mesh(canBodyGeo, canBodyShaderMat);
+    canBodyMesh.rotation.y = -Math.PI / 2;
+    canSpinGroup.add(canBodyMesh);
+
+    // 6B. Bottom Concave Aluminum Dome
+    const bottomProfile = [
+      new THREE.Vector2(0.000, -1.14),
+      new THREE.Vector2(0.240, -1.16),
+      new THREE.Vector2(0.390, -1.245),
+      new THREE.Vector2(0.435, -1.255),
+      new THREE.Vector2(0.468, -1.220),
+      new THREE.Vector2(0.495, -1.16),
+    ];
+    const bottomDomeGeo = new THREE.LatheGeometry(bottomProfile, 72);
+    const bottomDomeMesh = new THREE.Mesh(bottomDomeGeo, aluminumRimMat);
+    canSpinGroup.add(bottomDomeMesh);
+
+    // 6C. Top Rolled Aluminum Seaming Chime & Recessed Lid Deck
+    const topChimeProfile = [
+      new THREE.Vector2(0.486, 1.15),
+      new THREE.Vector2(0.480, 1.21),
+      new THREE.Vector2(0.496, 1.265),
+      new THREE.Vector2(0.485, 1.288),
+      new THREE.Vector2(0.462, 1.282),
+      new THREE.Vector2(0.452, 1.238),
+    ];
+    const topChimeGeo = new THREE.LatheGeometry(topChimeProfile, 84);
+    const topChimeMesh = new THREE.Mesh(topChimeGeo, aluminumRimMat);
+    canSpinGroup.add(topChimeMesh);
+
+    const lidGroup = new THREE.Group();
+    lidGroup.position.set(0, 1.238, 0);
+    canSpinGroup.add(lidGroup);
+
+    const lidDeckGeo = new THREE.CylinderGeometry(0.454, 0.454, 0.014, 72);
+    const lidDeckMesh = new THREE.Mesh(lidDeckGeo, aluminumDeckMat);
+    lidGroup.add(lidDeckMesh);
+
+    const lidGrooveGeo = new THREE.TorusGeometry(0.385, 0.006, 12, 64);
+    const lidGrooveMesh = new THREE.Mesh(lidGrooveGeo, aluminumRimMat);
+    lidGrooveMesh.rotation.x = Math.PI / 2;
+    lidGrooveMesh.position.y = 0.007;
+    lidGroup.add(lidGrooveMesh);
+
+    // 6D. Dark Drink Orifice Void + Hinged Mouth Seal Flap
+    const orificeShape = new THREE.Shape();
+    orificeShape.absellipse(0, 0, 0.118, 0.142, 0, Math.PI * 2, false, 0);
+    const orificeVoidGeo = new THREE.ShapeGeometry(orificeShape, 32);
+    const orificeVoidMat = new THREE.MeshBasicMaterial({ color: 0x030306 });
+    const orificeVoidMesh = new THREE.Mesh(orificeVoidGeo, orificeVoidMat);
+    orificeVoidMesh.rotation.x = -Math.PI / 2;
+    orificeVoidMesh.position.set(0, 0.0076, 0.195);
+    lidGroup.add(orificeVoidMesh);
+
+    const mouthSealPivot = new THREE.Group();
+    mouthSealPivot.position.set(0, 0.0085, 0.068);
+    lidGroup.add(mouthSealPivot);
+
+    const sealExtrudeGeo = new THREE.ExtrudeGeometry(orificeShape, {
+      depth: 0.006,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.003,
+      bevelThickness: 0.002,
+    });
+    const mouthSealFlap = new THREE.Mesh(sealExtrudeGeo, aluminumDeckMat);
+    mouthSealFlap.rotation.x = Math.PI / 2;
+    mouthSealFlap.position.set(0, 0.003, 0.127);
+    mouthSealPivot.add(mouthSealFlap);
+
+    // 6E. Central Rivet + Rigged Extruded Aluminum Pull-Tab
+    const rivetGeo = new THREE.CylinderGeometry(0.036, 0.04, 0.024, 24);
+    const rivetMesh = new THREE.Mesh(rivetGeo, aluminumRimMat);
+    rivetMesh.position.set(0, 0.015, 0);
+    lidGroup.add(rivetMesh);
+
+    const pullTabPivot = new THREE.Group();
+    pullTabPivot.position.set(0, 0.017, 0);
+    lidGroup.add(pullTabPivot);
+
+    const tabShape = new THREE.Shape();
+    tabShape.moveTo(-0.068, -0.10);
+    tabShape.quadraticCurveTo(-0.118, -0.22, -0.095, -0.31);
+    tabShape.quadraticCurveTo(0.0, -0.365, 0.095, -0.31);
+    tabShape.quadraticCurveTo(0.118, -0.22, 0.068, -0.10);
+    tabShape.lineTo(0.056, 0.115);
+    tabShape.quadraticCurveTo(0.0, 0.158, -0.056, 0.115);
+    tabShape.closePath();
+
+    const fingerHole = new THREE.Path();
+    fingerHole.absellipse(0, -0.225, 0.062, 0.072, 0, Math.PI * 2, true, 0);
+    tabShape.holes.push(fingerHole);
+
+    const tabGeo = new THREE.ExtrudeGeometry(tabShape, {
+      depth: 0.014,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.006,
+      bevelThickness: 0.005,
+    });
+    const pullTabMesh = new THREE.Mesh(tabGeo, pullTabMat);
+    pullTabMesh.rotation.x = Math.PI / 2;
+    pullTabMesh.position.y = 0.009;
+    pullTabPivot.add(pullTabMesh);
+
+    const tabHitboxGeo = new THREE.BoxGeometry(0.34, 0.12, 0.56);
+    const tabHitboxMat = new THREE.MeshBasicMaterial({ visible: false });
+    const tabHitbox = new THREE.Mesh(tabHitboxGeo, tabHitboxMat);
+    tabHitbox.position.set(0, 0.025, -0.07);
+    pullTabPivot.add(tabHitbox);
+
+    const hotspotRingGeo = new THREE.RingGeometry(0.145, 0.172, 36);
+    const hotspotRingMat = new THREE.MeshBasicMaterial({
+      color: 0xd4ff33,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.75,
+    });
+    const hotspotRing = new THREE.Mesh(hotspotRingGeo, hotspotRingMat);
+    hotspotRing.rotation.x = -Math.PI / 2;
+    hotspotRing.position.set(0, 0.024, -0.18);
+    lidGroup.add(hotspotRing);
+
+    const fizzEmitterAnchor = new THREE.Object3D();
+    fizzEmitterAnchor.position.set(0, 0.02, 0.195);
+    lidGroup.add(fizzEmitterAnchor);
+
+    // ============================================================================
+    // 7. 3D VOLUMETRIC FRACTAL LIGHTNING SYSTEM (Flavor-Colored Electric Bolts!)
+    // ============================================================================
+    // Uses Camera-Billboarded HDR Ribbon Quads (immune to Windows ANGLE 1px lineWidth clamping!)
+    const MAX_BOLTS = 18;
+    const BOLT_PTS = 17; // 2^4 + 1 = 17 spine points for exact binary midpoint fractal subdivision!
+    const TOTAL_RIBBON_VERTS = MAX_BOLTS * BOLT_PTS * 2;
+    const TOTAL_RIBBON_INDICES = MAX_BOLTS * (BOLT_PTS - 1) * 6;
+
+    const boltRibbonPositions = new Float32Array(TOTAL_RIBBON_VERTS * 3);
+    const boltRibbonMeta = new Float32Array(TOTAL_RIBBON_VERTS * 2); // [side (-1..+1), alpha (0..1)]
+    const boltRibbonIndices = new Uint16Array(TOTAL_RIBBON_INDICES);
+
+    {
+      let ptr = 0;
+      for (let b = 0; b < MAX_BOLTS; b++) {
+        for (let s = 0; s < BOLT_PTS - 1; s++) {
+          const v0 = (b * BOLT_PTS + s) * 2;
+          boltRibbonIndices[ptr++] = v0;
+          boltRibbonIndices[ptr++] = v0 + 1;
+          boltRibbonIndices[ptr++] = v0 + 2;
+          boltRibbonIndices[ptr++] = v0 + 1;
+          boltRibbonIndices[ptr++] = v0 + 3;
+          boltRibbonIndices[ptr++] = v0 + 2;
+        }
+      }
+    }
+
+    const lightningGeo = new THREE.BufferGeometry();
+    lightningGeo.setAttribute("position", new THREE.BufferAttribute(boltRibbonPositions, 3));
+    lightningGeo.setAttribute("aMeta", new THREE.BufferAttribute(boltRibbonMeta, 2));
+    lightningGeo.setIndex(new THREE.BufferAttribute(boltRibbonIndices, 1));
+
+    const lightningMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uBoltColor: { value: VARIANTS[initialVariantKey].lightningColor.clone() },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec2 aMeta;
+        varying float vSide;
+        varying float vAlpha;
+        void main() {
+          vSide = aMeta.x;
+          vAlpha = aMeta.y;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uBoltColor;
+        varying float vSide;
+        varying float vAlpha;
+        void main() {
+          if (vAlpha <= 0.002) discard;
+          float d = abs(vSide);
+          // White-hot incandescent plasma spine + vivid flavor-colored outer electric corona
+          float core = exp(-d * d * 24.0);
+          float corona = pow(max(0.0, 1.0 - d), 2.1);
+          vec3 hdrCol = uBoltColor * (corona * 2.55) + vec3(1.0) * (core * 3.4);
+          float alpha = clamp((corona * 0.92 + core) * vAlpha, 0.0, 1.0);
+          gl_FragColor = vec4(hdrCol * vAlpha, alpha);
+        }
+      `,
+    });
+
+    const lightningMesh = new THREE.Mesh(lightningGeo, lightningMat);
+    lightningMesh.frustumCulled = false;
+    scene.add(lightningMesh);
+
+    // Pre-allocate bolt objects
+    const bolts = Array.from({ length: MAX_BOLTS }, () => ({
+      active: false,
+      age: 0,
+      maxAge: 0.14,
+      baseWidth: 0.075,
+      pts: Array.from({ length: BOLT_PTS }, () => new THREE.Vector3()),
+    }));
+
+    const _tmpMid = new THREE.Vector3();
+    const _tmpDir = new THREE.Vector3();
+    const _tmpPerp1 = new THREE.Vector3();
+    const _tmpPerp2 = new THREE.Vector3();
+    const _tmpTan = new THREE.Vector3();
+    const _tmpToCam = new THREE.Vector3();
+    const _tmpSide = new THREE.Vector3();
+    const _canQuat = new THREE.Quaternion();
+    const _canCenterWorld = new THREE.Vector3();
+
+    function buildFractalSpine(pts, start, end, jitterScale) {
+      pts[0].copy(start);
+      pts[BOLT_PTS - 1].copy(end);
+
+      _tmpDir.subVectors(end, start);
+      const totalLen = Math.max(_tmpDir.length(), 0.001);
+      _tmpDir.normalize();
+
+      // Orthonormal basis perpendicular to bolt chord
+      if (Math.abs(_tmpDir.y) < 0.92) _tmpPerp1.set(0, 1, 0).cross(_tmpDir).normalize();
+      else _tmpPerp1.set(1, 0, 0).cross(_tmpDir).normalize();
+      _tmpPerp2.crossVectors(_tmpDir, _tmpPerp1).normalize();
+
+      let step = BOLT_PTS - 1; // 16
+      let amp = totalLen * jitterScale;
+
+      while (step > 1) {
+        const half = step >> 1;
+        for (let i = 0; i < BOLT_PTS - 1; i += step) {
+          const midIdx = i + half;
+          _tmpMid.addVectors(pts[i], pts[i + step]).multiplyScalar(0.5);
+          const r1 = (Math.random() * 2 - 1) * amp;
+          const r2 = (Math.random() * 2 - 1) * amp;
+          _tmpMid.addScaledVector(_tmpPerp1, r1);
+          _tmpMid.addScaledVector(_tmpPerp2, r2);
+          pts[midIdx].copy(_tmpMid);
+        }
+        step = half;
+        amp *= 0.54;
+      }
+    }
+
+    function findFreeBoltSlot() {
+      for (let i = 0; i < MAX_BOLTS; i++) {
+        if (!bolts[i].active) return i;
+      }
+      // Steal oldest bolt if pool full
+      let oldest = 0;
+      for (let i = 1; i < MAX_BOLTS; i++) {
+        if (bolts[i].age > bolts[oldest].age) oldest = i;
+      }
+      return oldest;
+    }
+
+    // Spawn Type A: Crown Lightning Arc + Fork erupting upward/outward from opened drink mouth!
+    function spawnMouthLightningBolt(intensityScale = 1.0) {
+      const slot = findFreeBoltSlot();
+      const b = bolts[slot];
+
+      fizzEmitterAnchor.getWorldPosition(_emitterWorldPos);
+      canSpinGroup.getWorldQuaternion(_canQuat);
+      _emitterUpDir.set(0, 1, 0).applyQuaternion(_canQuat);
+
+      const angle = Math.random() * Math.PI * 2;
+      const radialSpread = 0.42 + Math.random() * 0.85;
+      const heightReach = (0.45 + Math.random() * 0.95) * intensityScale;
+
+      const start = new THREE.Vector3(
+        _emitterWorldPos.x + (Math.random() - 0.5) * 0.08,
+        _emitterWorldPos.y,
+        _emitterWorldPos.z + (Math.random() - 0.5) * 0.08
+      );
+      const end = new THREE.Vector3(
+        _emitterWorldPos.x + Math.cos(angle) * radialSpread + _emitterUpDir.x * heightReach,
+        _emitterWorldPos.y + _emitterUpDir.y * heightReach + (Math.random() - 0.22) * 0.45,
+        _emitterWorldPos.z + Math.sin(angle) * radialSpread * 0.75 + _emitterUpDir.z * heightReach
+      );
+
+      buildFractalSpine(b.pts, start, end, 0.26);
+      b.active = true;
+      b.age = 0;
+      b.maxAge = 0.09 + Math.random() * 0.11;
+      b.baseWidth = (0.068 + Math.random() * 0.035) * intensityScale;
+
+      // Spawn a sharp forked branch off midpoint 6 or 8!
+      const forkSlot = findFreeBoltSlot();
+      if (forkSlot !== slot) {
+        const fb = bolts[forkSlot];
+        const splitNode = b.pts[6 + Math.floor(Math.random() * 4)];
+        const forkEnd = splitNode.clone().add(
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 0.75,
+            0.15 + Math.random() * 0.55,
+            (Math.random() - 0.5) * 0.65
+          )
+        );
+        buildFractalSpine(fb.pts, splitNode, forkEnd, 0.28);
+        fb.active = true;
+        fb.age = 0;
+        fb.maxAge = b.maxAge * 0.85;
+        fb.baseWidth = b.baseWidth * 0.54;
+      }
+    }
+
+    // Spawn Type B: Helical Plasma Lightning Bolt hugging & arcing down the 3D Can Cylinder!
+    function spawnCanBodyCoilBolt(intensityScale = 1.0) {
+      const slot = findFreeBoltSlot();
+      const b = bolts[slot];
+
+      canSpinGroup.getWorldPosition(_canCenterWorld);
+      canSpinGroup.getWorldQuaternion(_canQuat);
+
+      const theta0 = Math.random() * Math.PI * 2;
+      const deltaTheta = (Math.random() > 0.5 ? 1 : -1) * (1.1 + Math.random() * 1.6);
+      const yStart = 1.24;
+      const yEnd = -0.95 + Math.random() * 1.15;
+      const shellR = 0.575 + Math.random() * 0.045;
+
+      // Build helical path directly in can local space then transform to world space + fractal jitter!
+      for (let i = 0; i < BOLT_PTS; i++) {
+        const t = i / (BOLT_PTS - 1);
+        const th = theta0 + deltaTheta * t + (Math.random() - 0.5) * 0.24 * Math.sin(Math.PI * t);
+        const r = shellR + (Math.random() - 0.35) * 0.09 * Math.sin(Math.PI * t);
+        const ly = THREE.MathUtils.lerp(yStart, yEnd, t) + (Math.random() - 0.5) * 0.09;
+        b.pts[i]
+          .set(Math.cos(th) * r, ly, Math.sin(th) * r)
+          .applyQuaternion(_canQuat)
+          .add(_canCenterWorld);
+      }
+
+      b.active = true;
+      b.age = 0;
+      b.maxAge = 0.10 + Math.random() * 0.12;
+      b.baseWidth = (0.058 + Math.random() * 0.026) * intensityScale;
+    }
+
+    function clearAllLightning() {
+      for (let i = 0; i < MAX_BOLTS; i++) bolts[i].active = false;
+      boltRibbonMeta.fill(0);
+      lightningGeo.attributes.aMeta.needsUpdate = true;
+      lightningFlashLight.intensity = 0;
+      canHoloUniforms.uElectricSurge.value = 0;
+      auraMat.uniforms.uStrikePulse.value = 0;
+    }
+
+    function triggerLightningBurstCluster(power = 1.0) {
+      const crownCount = prefersReducedMotion ? 2 : 4;
+      const coilCount = prefersReducedMotion ? 1 : 3;
+      for (let i = 0; i < crownCount; i++) spawnMouthLightningBolt(power);
+      for (let i = 0; i < coilCount; i++) spawnCanBodyCoilBolt(power);
+      lightningFlashLight.intensity = 15.0 * power;
+      canHoloUniforms.uElectricSurge.value = Math.min(1.3, 1.0 * power);
+      auraMat.uniforms.uStrikePulse.value = Math.min(1.2, 0.95 * power);
+    }
+
+    function updateLightningSystem(dt) {
+      const camPos = camera.position;
+      let anyActive = false;
+      let peakAlpha = 0;
+
+      for (let bIdx = 0; bIdx < MAX_BOLTS; bIdx++) {
+        const b = bolts[bIdx];
+        const vertBase = bIdx * BOLT_PTS * 2;
+
+        if (!b.active) {
+          for (let i = 0; i < BOLT_PTS * 2; i++) {
+            boltRibbonMeta[(vertBase + i) * 2 + 1] = 0;
+          }
+          continue;
+        }
+
+        b.age += dt;
+        if (b.age >= b.maxAge) {
+          b.active = false;
+          for (let i = 0; i < BOLT_PTS * 2; i++) {
+            boltRibbonMeta[(vertBase + i) * 2 + 1] = 0;
+          }
+          continue;
+        }
+
+        anyActive = true;
+        const lifeNorm = b.age / b.maxAge;
+        // High-frequency electric flicker + sharp decay
+        const flicker = Math.random() > 0.18 ? 1.0 : 0.35;
+        const boltAlpha = Math.sin((1.0 - lifeNorm) * Math.PI * 0.5) * flicker;
+        if (boltAlpha > peakAlpha) peakAlpha = boltAlpha;
+
+        for (let p = 0; p < BOLT_PTS; p++) {
+          const cur = b.pts[p];
+          if (p === 0) _tmpTan.subVectors(b.pts[1], b.pts[0]);
+          else if (p === BOLT_PTS - 1) _tmpTan.subVectors(b.pts[p], b.pts[p - 1]);
+          else _tmpTan.subVectors(b.pts[p + 1], b.pts[p - 1]);
+
+          if (_tmpTan.lengthSq() < 1e-8) _tmpTan.set(0, 1, 0);
+          else _tmpTan.normalize();
+
+          _tmpToCam.subVectors(camPos, cur);
+          _tmpSide.crossVectors(_tmpTan, _tmpToCam);
+          if (_tmpSide.lengthSq() < 1e-8) _tmpSide.set(1, 0, 0);
+          else _tmpSide.normalize();
+
+          // Taper ribbon smoothly toward tip
+          const t = p / (BOLT_PTS - 1);
+          const taper = (1.0 - t * 0.82) * (0.65 + 0.35 * Math.sin(Math.PI * Math.min(1.0, t * 4.0)));
+          const halfW = b.baseWidth * taper * 0.5;
+
+          const vL = (vertBase + p * 2) * 3;
+          const vR = (vertBase + p * 2 + 1) * 3;
+
+          boltRibbonPositions[vL]     = cur.x - _tmpSide.x * halfW;
+          boltRibbonPositions[vL + 1] = cur.y - _tmpSide.y * halfW;
+          boltRibbonPositions[vL + 2] = cur.z - _tmpSide.z * halfW;
+
+          boltRibbonPositions[vR]     = cur.x + _tmpSide.x * halfW;
+          boltRibbonPositions[vR + 1] = cur.y + _tmpSide.y * halfW;
+          boltRibbonPositions[vR + 2] = cur.z + _tmpSide.z * halfW;
+
+          const mL = (vertBase + p * 2) * 2;
+          const mR = (vertBase + p * 2 + 1) * 2;
+          boltRibbonMeta[mL]     = -1.0;
+          boltRibbonMeta[mL + 1] = boltAlpha;
+          boltRibbonMeta[mR]     = +1.0;
+          boltRibbonMeta[mR + 1] = boltAlpha;
+        }
+      }
+
+      if (anyActive) {
+        lightningGeo.attributes.position.needsUpdate = true;
+      }
+      lightningGeo.attributes.aMeta.needsUpdate = true;
+
+      // Decay flash point-light & electric can shader pulse smoothly
+      lightningFlashLight.intensity = Math.max(
+        peakAlpha * 11.5,
+        THREE.MathUtils.lerp(lightningFlashLight.intensity, 0, 1.0 - Math.exp(-16.0 * dt))
+      );
+      canHoloUniforms.uElectricSurge.value = Math.max(
+        peakAlpha * 0.85,
+        THREE.MathUtils.lerp(canHoloUniforms.uElectricSurge.value, 0, 1.0 - Math.exp(-10.0 * dt))
+      );
+      auraMat.uniforms.uStrikePulse.value = THREE.MathUtils.lerp(
+        auraMat.uniforms.uStrikePulse.value,
+        peakAlpha * 0.75,
+        1.0 - Math.exp(-12.0 * dt)
+      );
+    }
+
+    // ============================================================================
+    // 8. DRIFTING BOKEH EMBERS + CO2 COLD MIST & SPARKLING FIZZ FOUNTAIN
+    // ============================================================================
+    function makeSoftCircleTexture() {
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.38, "rgba(255,255,255,0.75)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const particleSpriteTex = makeSoftCircleTexture();
+
+    const EMBER_COUNT = 64;
+    const emberPositions = new Float32Array(EMBER_COUNT * 3);
+    const emberSpeeds = new Float32Array(EMBER_COUNT);
+    const emberPhases = new Float32Array(EMBER_COUNT);
+    for (let i = 0; i < EMBER_COUNT; i++) {
+      emberPositions[i * 3]     = (Math.random() - 0.5) * 6.0;
+      emberPositions[i * 3 + 1] = (Math.random() - 0.5) * 4.4;
+      emberPositions[i * 3 + 2] = (Math.random() - 0.5) * 3.2 - 0.3;
+      emberSpeeds[i] = 0.22 + Math.random() * 0.45;
+      emberPhases[i] = Math.random() * Math.PI * 2;
+    }
+    const emberGeo = new THREE.BufferGeometry();
+    emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPositions, 3));
+    const emberMat = new THREE.PointsMaterial({
+      size: 0.085,
+      map: particleSpriteTex,
+      color: VARIANTS[initialVariantKey].emberColor.clone(),
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const emberPoints = new THREE.Points(emberGeo, emberMat);
+    stageGroup.add(emberPoints);
+
+    const FIZZ_COUNT = 135;
+    const fizzPos = new Float32Array(FIZZ_COUNT * 3);
+    const fizzVel = new Float32Array(FIZZ_COUNT * 3);
+    const fizzLife = new Float32Array(FIZZ_COUNT);
+    const fizzMaxLife = new Float32Array(FIZZ_COUNT);
+
+    for (let i = 0; i < FIZZ_COUNT; i++) {
+      fizzLife[i] = 999;
+      fizzMaxLife[i] = 1.0;
+      fizzPos[i * 3 + 1] = -99;
+    }
+    const fizzGeo = new THREE.BufferGeometry();
+    fizzGeo.setAttribute("position", new THREE.BufferAttribute(fizzPos, 3));
+    const fizzMat = new THREE.PointsMaterial({
+      size: 0.068,
+      map: particleSpriteTex,
+      color: VARIANTS[initialVariantKey].neon.clone(),
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const fizzPoints = new THREE.Points(fizzGeo, fizzMat);
+    scene.add(fizzPoints);
+
+    const MIST_COUNT = 38;
+    const mistPos = new Float32Array(MIST_COUNT * 3);
+    const mistVel = new Float32Array(MIST_COUNT * 3);
+    const mistLife = new Float32Array(MIST_COUNT);
+    for (let i = 0; i < MIST_COUNT; i++) {
+      mistLife[i] = 999;
+      mistPos[i * 3 + 1] = -99;
+    }
+    const mistGeo = new THREE.BufferGeometry();
+    mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
+    const mistMat = new THREE.PointsMaterial({
+      size: 0.34,
+      map: particleSpriteTex,
+      color: 0xe2f1ff,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+    });
+    const mistPoints = new THREE.Points(mistGeo, mistMat);
+    scene.add(mistPoints);
+
+    const _emitterWorldPos = new THREE.Vector3();
+    const _emitterUpDir = new THREE.Vector3();
+
+    function spawnFizzParticle(idx, burstStrength = 1.0) {
+      fizzEmitterAnchor.getWorldPosition(_emitterWorldPos);
+      _emitterUpDir.set(0, 1, 0).applyQuaternion(canSpinGroup.getWorldQuaternion(_canQuat));
+
+      fizzPos[idx * 3]     = _emitterWorldPos.x + (Math.random() - 0.5) * 0.09;
+      fizzPos[idx * 3 + 1] = _emitterWorldPos.y + (Math.random() - 0.5) * 0.04;
+      fizzPos[idx * 3 + 2] = _emitterWorldPos.z + (Math.random() - 0.5) * 0.09;
+
+      const speed = (0.85 + Math.random() * 1.95) * burstStrength;
+      const spreadX = (Math.random() - 0.5) * 0.95;
+      const spreadZ = (Math.random() - 0.5) * 0.95;
+
+      fizzVel[idx * 3]     = _emitterUpDir.x * speed + spreadX;
+      fizzVel[idx * 3 + 1] = _emitterUpDir.y * speed + 0.35;
+      fizzVel[idx * 3 + 2] = _emitterUpDir.z * speed + spreadZ;
+
+      fizzLife[idx] = 0;
+      fizzMaxLife[idx] = 0.55 + Math.random() * 0.85;
+    }
+
+    function spawnMistParticle(idx) {
+      fizzEmitterAnchor.getWorldPosition(_emitterWorldPos);
+      mistPos[idx * 3]     = _emitterWorldPos.x + (Math.random() - 0.5) * 0.08;
+      mistPos[idx * 3 + 1] = _emitterWorldPos.y + 0.02;
+      mistPos[idx * 3 + 2] = _emitterWorldPos.z + (Math.random() - 0.5) * 0.08;
+
+      mistVel[idx * 3]     = (Math.random() - 0.5) * 0.18;
+      mistVel[idx * 3 + 1] = 0.32 + Math.random() * 0.35;
+      mistVel[idx * 3 + 2] = (Math.random() - 0.5) * 0.18;
+      mistLife[idx] = 0;
+    }
+
+    // ============================================================================
+    // 9. ASSET LOADING (4 Can Wrap 2K Textures + Holo Mask — Zero Mascot Overhead!)
+    // ============================================================================
+    const texLoader = new THREE.TextureLoader();
+    const loadedCanTextures = {};
+    const allDisposables = [];
+
+    function configureCanTex(tex) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      allDisposables.push(tex);
+      return tex;
+    }
+
+    async function loadTexWithRetry(url, retries = 3) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const cacheBust = attempt > 0 ? `?r=${attempt}_${Date.now()}` : "";
+          return await texLoader.loadAsync(url + cacheBust);
+        } catch (err) {
+          if (attempt === retries) throw err;
+          await new Promise((res) => setTimeout(res, 160 * (attempt + 1)));
+        }
+      }
+    }
+
+    async function loadAllAssets() {
+      setLoaderProgress(15, "FORGING ALUMINUM RIG");
+      const keys = Object.keys(VARIANTS);
+      let done = 0;
+      const total = keys.length + 1;
+
+      const tick = (label) => {
+        done++;
+        setLoaderProgress(15 + (done / total) * 85, label);
+      };
+
+      const maskTex = await loadTexWithRetry("../assets/textures/can_holo_mask.png");
+      maskTex.wrapS = THREE.RepeatWrapping;
+      maskTex.wrapT = THREE.ClampToEdgeWrapping;
+      allDisposables.push(maskTex);
+      canHoloUniforms.uHoloMask.value = maskTex;
+      tick("LAYERING HOLOGRAPHIC FOIL");
+
+      for (const k of keys) {
+        const canTex = await loadTexWithRetry(VARIANTS[k].textureUrl);
+        loadedCanTextures[k] = configureCanTex(canTex);
+        tick("CHARGING LIGHTNING & VITAMIN B3·B6·B12");
+      }
+
+      canHoloUniforms.uMapCurrent.value = loadedCanTextures[initialVariantKey];
+      canHoloUniforms.uMapNext.value = loadedCanTextures[initialVariantKey];
+      updateHUDText(initialVariantKey);
+
+      setLoaderProgress(100, "READY TO UNLEASH");
+      setTimeout(() => {
+        loadingEl.classList.add("hidden");
+        document.body.classList.add("ready");
+        window.parent?.postMessage({ type: "WARRIOR_READY", variant: activeVariantKey }, "*");
+      }, 240);
+    }
+
+    // ============================================================================
+    // 10. TACTILE INTERACTION STATE MACHINE (360° Rotation + Pull-Tab Lightning)
+    // ============================================================================
+    let activeVariantKey = initialVariantKey;
+    let canState = "SEALED"; // 'SEALED' | 'PULLING' | 'POPPING' | 'OPEN'
+
+    let pointerNX = 0;
+    let pointerNY = 0;
+    let currentHoverTiltX = 0;
+    let currentHoverTiltY = 0;
+
+    let targetSpinYaw = -0.16;
+    let currentSpinYaw = -0.16;
+    let yawVelocity = 0;
+
+    const MAX_PITCH = 0.49; // ~28 degrees clamped vertical tilt
+    let targetDragPitch = 0.16;
+    let currentDragPitch = 0.16;
+
+    let targetTabAngle = 0;
+    let currentTabAngle = 0;
+    let targetSealAngle = 0;
+    let currentSealAngle = 0;
+    let canRecoilY = 0;
+    let popFlash = 0;
+    let burstTimer = 0;
+    let lightningTimer = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const ndcPointer = new THREE.Vector2();
+    let isDraggingCan = false;
+    let isPullingTab = false;
+    let isHoveringTab = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let tabDragMoved = 0;
+    let hasInteracted = false;
+
+    function dismissHint() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        hintEl.classList.add("gone");
+      }
+    }
+
+    function updateHUDText(variantKey) {
+      const v = VARIANTS[variantKey];
+      markTitleEl.textContent = v.nameVi;
+      markSubEl.textContent = `${v.archiveCode} · 325ML · B3·B6·B12`;
+    }
+
+    let colorLerpTarget = VARIANTS[initialVariantKey];
+    let texCrossfadeActive = false;
+    let texCrossfadeProgress = 0;
+
+    function switchVariant(newKey, announce = true) {
+      if (!VARIANTS[newKey] || newKey === activeVariantKey) return;
+      activeVariantKey = newKey;
+      const nextV = VARIANTS[newKey];
+      colorLerpTarget = nextV;
+      updateHUDText(newKey);
+
+      if (loadedCanTextures[newKey]) {
+        canHoloUniforms.uMapNext.value = loadedCanTextures[newKey];
+        canHoloUniforms.uMixTex.value = 0;
+        texCrossfadeProgress = 0;
+        texCrossfadeActive = true;
+      }
+
+      if (!prefersReducedMotion) {
+        targetSpinYaw += Math.PI * 2;
+      }
+      popFlash = 0.55;
+
+      // Immediately update active lightning bolt color & fire a fresh flavor-colored surge if open!
+      lightningMat.uniforms.uBoltColor.value.copy(nextV.lightningColor);
+      lightningFlashLight.color.copy(nextV.lightningColor);
+      if (canState === "OPEN") {
+        triggerLightningBurstCluster(1.05);
+        playElectricArcCrackleSFX(0.65);
+      }
+
+      if (announce) {
+        window.parent?.postMessage({ type: "WARRIOR_VARIANT_CHANGED", variant: newKey }, "*");
+      }
+    }
+
+    function commitPopTheTab() {
+      if (canState === "OPEN" || canState === "POPPING") return;
+      dismissHint();
+      canState = "POPPING";
+      tabCalloutEl.classList.remove("visible");
+
+      if (targetDragPitch < 0.28) {
+        targetDragPitch = 0.34;
+      }
+
+      // Stage 1: Lift Pull-Tab lever to +38° (+0.66 rad)
+      targetTabAngle = 0.66;
+      playMetallicStrainSFX();
+
+      // Stage 2 (155ms later): Seal snaps -58° inward + Flavor-Colored Thunderstorm & Fizz Eruption!
+      setTimeout(() => {
+        targetSealAngle = 1.02;
+        canRecoilY = -0.052;
+        popFlash = 1.0;
+        burstTimer = 1.85;
+        lightningTimer = 0.04;
+        hotspotRing.visible = false;
+
+        // Sync lightning bolt color strictly to current flavor before firing!
+        lightningMat.uniforms.uBoltColor.value.copy(VARIANTS[activeVariantKey].lightningColor);
+        lightningFlashLight.color.copy(VARIANTS[activeVariantKey].lightningColor);
+
+        playCanPopAndFizzSFX();
+        triggerLightningBurstCluster(1.25);
+
+        for (let i = 0; i < 90; i++) spawnFizzParticle(i, 1.35);
+        for (let m = 0; m < MIST_COUNT; m++) spawnMistParticle(m);
+
+        if (navigator.vibrate) navigator.vibrate([25, 30, 65]);
+
+        setTimeout(() => {
+          targetTabAngle = 0.26;
+          canState = "OPEN";
+        }, 210);
+
+        window.parent?.postMessage({ type: "WARRIOR_CAN_OPENED", variant: activeVariantKey }, "*");
+      }, 155);
+    }
+
+    function resetCanSeal(resetAngles = false) {
+      canState = "SEALED";
+      targetTabAngle = 0;
+      targetSealAngle = 0;
+      burstTimer = 0;
+      hotspotRing.visible = true;
+      clearAllLightning();
+
+      if (resetAngles) {
+        targetSpinYaw = -0.16;
+        yawVelocity = 0;
+        targetDragPitch = 0.16;
+        targetZoomZ = 4.85;
+      }
+      window.parent?.postMessage({ type: "WARRIOR_CAN_RESET", variant: activeVariantKey }, "*");
+    }
+
+    function flip180FrontBack() {
+      dismissHint();
+      const rev = Math.round(targetSpinYaw / Math.PI);
+      targetSpinYaw = (rev + 1) * Math.PI;
+      yawVelocity = 0;
+    }
+
+    function checkPullTabHit(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      ndcPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndcPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndcPointer, camera);
+      const hits = raycaster.intersectObject(tabHitbox, false);
+      return hits.length > 0;
+    }
+
+    const onPointerDown = (e) => {
+      canvas.focus({ preventScroll: true });
+      ensureAudio();
+
+      if (checkPullTabHit(e.clientX, e.clientY)) {
+        dismissHint();
+        if (canState === "OPEN") {
+          resetCanSeal(false);
+          return;
+        }
+        isPullingTab = true;
+        canState = "PULLING";
+        dragStartY = e.clientY;
+        tabDragMoved = 0;
+        playMetallicStrainSFX();
+        canvas.setPointerCapture?.(e.pointerId);
+        return;
+      }
+
+      isDraggingCan = true;
+      yawVelocity = 0;
+      dragStartX = lastDragX = e.clientX;
+      dragStartY = lastDragY = e.clientY;
+      document.body.classList.add("dragging");
+      canvas.setPointerCapture?.(e.pointerId);
+    };
+
+    const onPointerMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerNX = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      pointerNY = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+
+      if (isPullingTab) {
+        const liftPx = Math.max(0, dragStartY - e.clientY);
+        tabDragMoved = Math.max(tabDragMoved, Math.abs(e.clientY - dragStartY));
+        const ratio = Math.min(1, liftPx / 62);
+        targetTabAngle = ratio * 0.66;
+        if (ratio >= 0.84) {
+          isPullingTab = false;
+          commitPopTheTab();
+        }
+        return;
+      }
+
+      if (isDraggingCan) {
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) dismissHint();
+
+        const yawDelta = dx * 0.0095;
+        targetSpinYaw += yawDelta;
+        yawVelocity = yawDelta * 0.65;
+
+        targetDragPitch = THREE.MathUtils.clamp(
+          targetDragPitch + dy * 0.0065,
+          -MAX_PITCH,
+          MAX_PITCH
+        );
+        return;
+      }
+
+      const hitTab = checkPullTabHit(e.clientX, e.clientY);
+      if (hitTab !== isHoveringTab) {
+        isHoveringTab = hitTab;
+        document.body.classList.toggle("tab-hover", hitTab);
+        if (!hitTab) tabCalloutEl.classList.remove("visible");
+      }
+      if (hitTab && canState === "SEALED") {
+        tabCalloutEl.style.left = `${e.clientX}px`;
+        tabCalloutEl.style.top = `${e.clientY}px`;
+        tabCalloutEl.classList.add("visible");
+      }
+    };
+
+    const onPointerUp = (e) => {
+      if (isPullingTab) {
+        isPullingTab = false;
+        if (tabDragMoved < 8 || targetTabAngle > 0.34) {
+          commitPopTheTab();
+        } else {
+          canState = "SEALED";
+          targetTabAngle = 0;
+        }
+      }
+      if (isDraggingCan) {
+        isDraggingCan = false;
+        document.body.classList.remove("dragging");
+      }
+      canvas.releasePointerCapture?.(e.pointerId);
+    };
+
+    const onPointerLeave = () => {
+      if (!isDraggingCan) {
+        pointerNX = 0;
+        pointerNY = 0;
+      }
+      isHoveringTab = false;
+      document.body.classList.remove("tab-hover");
+      tabCalloutEl.classList.remove("visible");
+    };
+
+    const onDoubleClick = (e) => {
+      if (checkPullTabHit(e.clientX, e.clientY)) {
+        commitPopTheTab();
+      } else {
+        flip180FrontBack();
+      }
+    };
+
+    const onWheel = (e) => {
+      e.preventDefault();
+      dismissHint();
+      targetZoomZ = THREE.MathUtils.clamp(targetZoomZ + e.deltaY * 0.0024, 3.35, 6.4);
+    };
+
+    const onKeyDown = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "f") {
+        flip180FrontBack();
+      } else if (k === "o" || e.code === "Space") {
+        e.preventDefault();
+        if (canState === "OPEN") resetCanSeal(false);
+        else commitPopTheTab();
+      } else if (k === "r") {
+        resetCanSeal(true);
+      } else if (e.key === "ArrowRight") {
+        dismissHint();
+        targetSpinYaw += 0.24;
+      } else if (e.key === "ArrowLeft") {
+        dismissHint();
+        targetSpinYaw -= 0.24;
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        targetDragPitch = THREE.MathUtils.clamp(targetDragPitch - 0.12, -MAX_PITCH, MAX_PITCH);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        targetDragPitch = THREE.MathUtils.clamp(targetDragPitch + 0.12, -MAX_PITCH, MAX_PITCH);
+      } else if (k === "1") {
+        switchVariant("peach");
+      } else if (k === "2") {
+        switchVariant("grape");
+      } else if (k === "3") {
+        switchVariant("kiwi");
+      } else if (k === "4") {
+        switchVariant("blueberry");
+      }
+    };
+
+    // Host <-> Iframe postMessage Synchronization Protocol
+    const onMessage = (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "WARRIOR_SET_VARIANT" && msg.variant) {
+        switchVariant(msg.variant, false);
+      } else if (msg.type === "WARRIOR_TRIGGER_OPEN") {
+        commitPopTheTab();
+      } else if (msg.type === "WARRIOR_TOGGLE_OPEN") {
+        if (canState === "OPEN") resetCanSeal(false);
+        else commitPopTheTab();
+      } else if (msg.type === "WARRIOR_RESET_CAN") {
+        resetCanSeal(Boolean(msg.resetAngles));
+      } else if (msg.type === "WARRIOR_SET_FINISH") {
+        if (msg.finish === "holo") {
+          canHoloUniforms.uHoloStrength.value = 1.15;
+          canHoloUniforms.uFrostAmount.value = 0.38;
+          canHoloUniforms.uChromeMode.value = 0.0;
+        } else if (msg.finish === "frost") {
+          canHoloUniforms.uHoloStrength.value = 0.65;
+          canHoloUniforms.uFrostAmount.value = 1.0;
+          canHoloUniforms.uChromeMode.value = 0.0;
+        } else if (msg.finish === "chrome") {
+          canHoloUniforms.uHoloStrength.value = 0.85;
+          canHoloUniforms.uFrostAmount.value = 0.16;
+          canHoloUniforms.uChromeMode.value = 1.0;
+        }
+      } else if (msg.type === "WARRIOR_INSPECT_ANGLE") {
+        dismissHint();
+        yawVelocity = 0;
+        if (typeof msg.yawDeg === "number") {
+          targetSpinYaw = THREE.MathUtils.degToRad(msg.yawDeg);
+        }
+        if (typeof msg.pitchDeg === "number") {
+          targetDragPitch = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(msg.pitchDeg), -MAX_PITCH, MAX_PITCH);
+        }
+      } else if (msg.type === "WARRIOR_FLIP_180") {
+        flip180FrontBack();
+      } else if (msg.type === "WARRIOR_SET_AUDIO") {
+        audioMuted = Boolean(msg.muted);
+      }
+    };
+
+    canvas.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+    canvas.addEventListener("dblclick", onDoubleClick);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("message", onMessage);
+
+    // ============================================================================
+    // 11. RESPONSIVE LAYOUT, VISIBILITY PAUSE, CONTEXT LOSS & ANIMATION LOOP
+    // ============================================================================
+    function updateStageResponsiveLayout() {
+      const w = Math.max(window.innerWidth, 1);
+      const h = Math.max(window.innerHeight, 1);
+      const aspect = w / h;
+
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+
+      const dpr = getDpr();
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.setSize(w, h);
+
+      // Solo 3D Warrior Can always commands full center stage!
+      canRootGroup.position.x = 0.0;
+    }
+
+    const resizeObserver = new ResizeObserver(() => updateStageResponsiveLayout());
+    resizeObserver.observe(document.body);
+    updateStageResponsiveLayout();
+
+    let rafId = 0;
+    let isTabHidden = false;
+    let contextLost = false;
+    const clock = new THREE.Clock();
+
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden) clock.getDelta();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const onReducedMotionChange = (e) => {
+      prefersReducedMotion = e.matches;
+    };
+    reducedMotionQuery.addEventListener?.("change", onReducedMotionChange);
+
+    const onContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      clock.getDelta();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+    let fizzSpawnAccum = 0;
+
+    function animate() {
+      rafId = requestAnimationFrame(animate);
+      if (isTabHidden || contextLost) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // 1. Inertial Persistent 360° Yaw + Clamped Pitch + Smooth Hover Tilt
+      if (!isDraggingCan) {
+        targetSpinYaw += yawVelocity;
+        yawVelocity *= Math.pow(0.06, dt);
+        if (Math.abs(yawVelocity) < 0.00005) yawVelocity = 0;
+      }
+
+      const smooth = 1.0 - Math.exp(-11.0 * dt);
+      currentSpinYaw = THREE.MathUtils.lerp(currentSpinYaw, targetSpinYaw, smooth);
+      currentDragPitch = THREE.MathUtils.lerp(currentDragPitch, targetDragPitch, smooth);
+
+      const targetHoverY = pointerNX * 0.21;
+      const targetHoverX = pointerNY * 0.14;
+      currentHoverTiltY = THREE.MathUtils.lerp(currentHoverTiltY, targetHoverY, 1.0 - Math.exp(-8.5 * dt));
+      currentHoverTiltX = THREE.MathUtils.lerp(currentHoverTiltX, targetHoverX, 1.0 - Math.exp(-8.5 * dt));
+
+      canSpinGroup.rotation.y = currentSpinYaw;
+      canSpinGroup.rotation.x = currentDragPitch;
+
+      const idleBob = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.85) * 0.038;
+      canRecoilY = THREE.MathUtils.lerp(canRecoilY, 0, 1.0 - Math.exp(-14.0 * dt));
+      canTiltGroup.position.y = idleBob + canRecoilY;
+      canTiltGroup.rotation.y = currentHoverTiltY;
+      canTiltGroup.rotation.x = currentHoverTiltX;
+      canTiltGroup.rotation.z = prefersReducedMotion ? 0 : -pointerNX * 0.055 + Math.cos(elapsed * 1.2) * 0.014;
+
+      currentZoomZ = THREE.MathUtils.lerp(currentZoomZ, targetZoomZ, smooth);
+      camera.position.z = currentZoomZ;
+
+      // 2. Pull-Tab & Mouth Seal Mechanical Interpolation
+      const rigSmooth = 1.0 - Math.exp(-22.0 * dt);
+      currentTabAngle = THREE.MathUtils.lerp(currentTabAngle, targetTabAngle, rigSmooth);
+      currentSealAngle = THREE.MathUtils.lerp(currentSealAngle, targetSealAngle, rigSmooth);
+      pullTabPivot.rotation.x = currentTabAngle;
+      mouthSealPivot.rotation.x = currentSealAngle;
+
+      if (hotspotRing.visible) {
+        const pulse = 0.88 + Math.sin(elapsed * 4.5) * 0.14;
+        hotspotRing.scale.setScalar(pulse);
+        hotspotRingMat.opacity = isHoveringTab ? 0.98 : 0.45 + Math.sin(elapsed * 4.5) * 0.25;
+      }
+      pullTabMat.emissive.setHex(isHoveringTab ? 0xd4ff33 : 0x000000);
+      pullTabMat.emissiveIntensity = isHoveringTab ? 0.35 : 0.0;
+
+      // 3. Pointer-Reactive Lighting & Custom GLSL Holographic Foil Uniforms
+      keyLight.position.x = 2.6 + pointerNX * 1.9;
+      keyLight.position.y = 3.2 - pointerNY * 1.4;
+      canHoloUniforms.uTime.value = elapsed;
+      canHoloUniforms.uPointerLight.value.set(
+        0.48 + pointerNX * 0.85,
+        0.58 - pointerNY * 0.72,
+        1.0
+      ).normalize();
+
+      if (texCrossfadeActive) {
+        texCrossfadeProgress = Math.min(1.0, texCrossfadeProgress + dt * 3.4);
+        canHoloUniforms.uMixTex.value = texCrossfadeProgress;
+        if (texCrossfadeProgress >= 1.0) {
+          canHoloUniforms.uMapCurrent.value = canHoloUniforms.uMapNext.value;
+          canHoloUniforms.uMixTex.value = 0.0;
+          texCrossfadeActive = false;
+        }
+      }
+
+      // Smooth Flavor Palette Interpolation across Background, Lights, Lightning & FinishPass
+      const colSmooth = 1.0 - Math.exp(-5.5 * dt);
+      scene.background.lerp(colorLerpTarget.bgDeep, colSmooth);
+      canHoloUniforms.uFlavorNeon.value.lerp(colorLerpTarget.neon, colSmooth);
+      auraMat.uniforms.uColorA.value.lerp(colorLerpTarget.primary, colSmooth);
+      auraMat.uniforms.uColorB.value.lerp(colorLerpTarget.lightningColor, colSmooth);
+      auraMat.uniforms.uTime.value = elapsed;
+      auraMat.uniforms.uEnergy.value = THREE.MathUtils.lerp(
+        auraMat.uniforms.uEnergy.value,
+        canState === "OPEN" ? 1.0 : 0.0,
+        colSmooth
+      );
+      rimLight.color.lerp(colorLerpTarget.neon, colSmooth);
+      lightningMat.uniforms.uBoltColor.value.lerp(colorLerpTarget.lightningColor, colSmooth);
+      lightningFlashLight.color.lerp(colorLerpTarget.lightningColor, colSmooth);
+      emberMat.color.lerp(colorLerpTarget.emberColor, colSmooth);
+      fizzMat.color.lerp(colorLerpTarget.neon, colSmooth);
+      finishPass.uniforms.uTint.value.lerp(colorLerpTarget.primary, colSmooth);
+      finishPass.uniforms.uTime.value = elapsed;
+
+      popFlash = Math.max(0, popFlash - dt * 2.4);
+      finishPass.uniforms.uFlash.value = popFlash;
+      bloomPass.strength = 0.36 + popFlash * 0.50 + (canState === "OPEN" ? 0.14 : 0.0);
+
+      // 4. Update Drifting Stage Bokeh Embers
+      const eArr = emberGeo.attributes.position.array;
+      for (let i = 0; i < EMBER_COUNT; i++) {
+        if (!prefersReducedMotion) {
+          eArr[i * 3 + 1] += emberSpeeds[i] * dt;
+          eArr[i * 3] += Math.sin(elapsed * 1.4 + emberPhases[i]) * 0.16 * dt;
+          if (eArr[i * 3 + 1] > 2.4) {
+            eArr[i * 3 + 1] = -2.4;
+            eArr[i * 3] = (Math.random() - 0.5) * 6.0;
+          }
+        }
+      }
+      emberGeo.attributes.position.needsUpdate = true;
+
+      // 5. Update Flavor-Colored 3D Lightning Bolts + CO2 Mist & Fizz Droplets when OPEN
+      if (canState === "OPEN" || burstTimer > 0) {
+        burstTimer = Math.max(0, burstTimer - dt);
+
+        // Continuous crackling lightning strikes while can is open (intense burst -> sustained arcs!)
+        lightningTimer -= dt;
+        if (lightningTimer <= 0) {
+          const isClimax = burstTimer > 0;
+          const numMouth = isClimax ? 3 : (prefersReducedMotion ? 1 : 2);
+          for (let k = 0; k < numMouth; k++) {
+            spawnMouthLightningBolt(isClimax ? 1.15 : 0.92);
+          }
+          if (isClimax || Math.random() < 0.72) {
+            spawnCanBodyCoilBolt(isClimax ? 1.1 : 0.88);
+          }
+          fizzEmitterAnchor.getWorldPosition(_emitterWorldPos);
+          lightningFlashLight.position.set(
+            _emitterWorldPos.x + (Math.random() - 0.5) * 0.7,
+            _emitterWorldPos.y + 0.35,
+            _emitterWorldPos.z + 0.65
+          );
+          lightningTimer = isClimax
+            ? 0.045 + Math.random() * 0.045
+            : 0.075 + Math.random() * 0.085;
+        }
+
+        fizzSpawnAccum += dt * (burstTimer > 0 ? 55 : 22);
+        while (fizzSpawnAccum >= 1) {
+          fizzSpawnAccum -= 1;
+          for (let i = 0; i < FIZZ_COUNT; i++) {
+            if (fizzLife[i] >= fizzMaxLife[i]) {
+              spawnFizzParticle(i, burstTimer > 0 ? 1.05 : 0.58);
+              break;
+            }
+          }
+          if (Math.random() < 0.35) {
+            for (let m = 0; m < MIST_COUNT; m++) {
+              if (mistLife[m] > 1.7) {
+                spawnMistParticle(m);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      updateLightningSystem(dt);
+
+      for (let i = 0; i < FIZZ_COUNT; i++) {
+        if (fizzLife[i] < fizzMaxLife[i]) {
+          fizzLife[i] += dt;
+          fizzVel[i * 3 + 1] -= 2.4 * dt;
+          fizzPos[i * 3]     += fizzVel[i * 3] * dt;
+          fizzPos[i * 3 + 1] += fizzVel[i * 3 + 1] * dt;
+          fizzPos[i * 3 + 2] += fizzVel[i * 3 + 2] * dt;
+          if (fizzLife[i] >= fizzMaxLife[i]) fizzPos[i * 3 + 1] = -99;
+        }
+      }
+      fizzGeo.attributes.position.needsUpdate = true;
+
+      for (let m = 0; m < MIST_COUNT; m++) {
+        if (mistLife[m] < 1.8) {
+          mistLife[m] += dt;
+          mistPos[m * 3]     += (mistVel[m * 3] + Math.sin(elapsed * 3 + m) * 0.08) * dt;
+          mistPos[m * 3 + 1] += mistVel[m * 3 + 1] * dt;
+          mistPos[m * 3 + 2] += mistVel[m * 3 + 2] * dt;
+          if (mistLife[m] >= 1.8) mistPos[m * 3 + 1] = -99;
+        }
+      }
+      mistGeo.attributes.position.needsUpdate = true;
+
+      composer.render();
+    }
+
+    // ============================================================================
+    // 12. DETERMINISTIC ZERO-LEAK TEARDOWN (Mandatory Guardrail)
+    // ============================================================================
+    let isDisposed = false;
+    function disposeScene() {
+      if (isDisposed) return;
+      isDisposed = true;
+      cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("dblclick", onDoubleClick);
+      canvas.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("message", onMessage);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotionQuery.removeEventListener?.("change", onReducedMotionChange);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+
+      if (fizzNoiseNode) { try { fizzNoiseNode.stop(); fizzNoiseNode.disconnect(); } catch {} }
+      if (fizzLoopGain) { try { fizzLoopGain.disconnect(); } catch {} }
+      if (audioCtx) { try { audioCtx.close(); } catch {} }
+
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (const mat of mats) {
+            if (mat.map) mat.map.dispose();
+            mat.dispose();
+          }
+        }
+      });
+
+      particleSpriteTex.dispose();
+      for (const tex of allDisposables) tex.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
+      bloomPass.dispose?.();
+      outputPass.dispose?.();
+      composerTarget.dispose();
+      composer.renderTarget1?.dispose();
+      composer.renderTarget2?.dispose();
+      renderer.dispose();
+    }
+
+    window.addEventListener("pagehide", disposeScene);
+    window.addEventListener("beforeunload", disposeScene);
+
+    loadAllAssets()
+      .then(() => {
+        clock.start();
+        animate();
+      })
+      .catch((err) => {
+        console.error("Failed to load Warrior 3D scene assets:", err);
+        loaderStatusEl.textContent = "ASSET LOAD ERROR — RUN VIA SERVE.PS1 (HTTP://LOCALHOST:8080)";
+      });
+  </script>
+</body>
+</html>
